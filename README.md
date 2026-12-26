@@ -1,27 +1,41 @@
 # Study Plan Generator
 
-Turns a subject, topic, days until the exam, hours per day and difficulty into a day-by-day study plan.
+A web app that uses Google's Gemini API to generate a personalized, day-by-day study plan from a student's subject, topic, available study time and perceived difficulty.
 
 **[Live demo](https://study-plan-generator-i4yr.onrender.com/)**
 
+## What it does
+
+- Takes a subject and a specific topic to study
+- Takes the number of days until the exam and the study hours per day
+- Lets you choose a difficulty: easy, medium or hard
+- Generates a study plan with the Gemini API and shows it in the app
+- Saves the plan as a `.txt` file
+- Moves between a landing page, input form, loading screen and results screen
+
 ## How it works
 
-1. The page (`templates/study-planner-mockup.html`) sends the form to the `/submit` route as JSON.
-2. `app.py` checks the input: all fields filled, days 1–60, hours 1–12 (whole numbers), and difficulty easy, medium or hard. These repeat the form's limits, since requests can skip the page.
-3. `generator.py` builds a prompt and sends it to the Gemini API (`gemini-3.5-flash-lite`).
-4. The plan comes back to the page, where it can be saved.
+1. You enter your study information in the web page.
+2. JavaScript sends the form values as JSON to Flask's `/submit` route.
+3. Flask checks that all required fields are filled and converts days and hours to integers.
+4. `generator.py` builds a prompt from your information and sends it to the Gemini API.
+5. The plan is returned to the page and shown on the results screen.
+6. You can download it as a text file.
 
 ## Error handling
 
-- Invalid input returns a message with status 400.
-- A failed Gemini request is logged on the server and returns a general message with status 500.
-- An empty AI response returns status 502.
-- The page escapes the AI's text before displaying it.
+- The page checks that the required fields are filled before submitting.
+- The server checks for missing fields and invalid numbers.
+- Failed requests are shown to the user.
+- The page escapes the generated text before displaying it as HTML.
 
 ## Limitations
 
-- The AI's plan is not checked for accuracy or for fitting the time available.
-- Tests cover the `/submit` route, not the page or the quality of the AI's plans.
+- The AI's plans are not independently checked for accuracy or suitability.
+- The server checks that days and hours are integers, but does not enforce the ranges shown in the form.
+- Difficulty options come from the page and are not checked again by the server.
+- The app depends on the Gemini API being available.
+- There are no automated tests yet.
 
 ## Run it locally
 
@@ -31,16 +45,22 @@ cd study-plan-generator
 pip install -r requirements.txt
 ```
 
-Create a `.env` file containing `GEMINI_API_KEY=your_key_here` (never commit it), then run `python app.py` and open `http://localhost:5000`.
+Create a `.env` file in the project root containing `GEMINI_API_KEY=your_api_key_here`. You will need a Gemini API key. Do not commit the file or share your key.
 
-## Tests
+Then run `python app.py` and open `http://localhost:5000`.
 
-```bash
-python -m unittest
+## Project structure
+
 ```
-
-The tests replace the Gemini call with a stand-in, so no API key is needed.
+study-plan-generator/
+├── app.py                          # Flask application and /submit route
+├── generator.py                    # Gemini API call and prompt
+├── templates/
+│   └── study-planner-mockup.html   # page and JavaScript
+├── requirements.txt                # Python dependencies
+└── README.md
+```
 
 ## Built with
 
-Python · Flask · Gemini API · HTML · CSS · JavaScript
+Python · Flask · Google Gemini API · HTML · CSS · JavaScript
